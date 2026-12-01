@@ -74,6 +74,8 @@ for (const entry of patches) {
     rows.push(["没有补丁文件", patchLabel(entry), "跳过"]);
     continue;
   }
+  // 补丁统一按 LF 保存。官方代码在 Windows 上被检出成 CRLF 也不需要转换，
+  // git apply 会按官方仓库的换行设置自己处理。
   try {
     git(["apply", "--3way", "--whitespace=nowarn", file]);
     // 三方合并会把改动同时放进暂存区。这里取消暂存，改动只留在工作区，避免被误提交。

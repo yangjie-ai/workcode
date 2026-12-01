@@ -28,6 +28,7 @@ import {
   listOverlayFiles,
   loadManifest,
   modifiedTrackedFiles,
+  normalizePatchText,
   overlayDir,
   patchLabel,
   patchPath,
@@ -71,7 +72,7 @@ for (const entry of patches) {
     rows.push(["无改动", patchLabel(entry), "补丁文件已移除"]);
     continue;
   }
-  fs.writeFileSync(file, diff);
+  fs.writeFileSync(file, normalizePatchText(diff));
   restoreFiles(entry.files);
   rows.push(["已收回并还原", patchLabel(entry), `${changed.length} 个文件 → ${path.basename(file)}`]);
 }

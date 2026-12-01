@@ -2,6 +2,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 /** 我们自己的仓库，也就是这个文件所在的目录。 */
@@ -126,4 +127,12 @@ export function summarizeError(error) {
   if (conflicts.length > 0) return `上游改动了同一处代码，需要人工处理：${conflicts.join("、")}`;
   const errors = [...text.matchAll(/^error: (.+)$/gm)].map((match) => match[1]);
   return errors.slice(0, 3).join("；") || "未知错误";
+}
+
+/**
+ * 收回补丁时统一存成 LF。git apply 会按官方仓库的换行设置自己处理换行，
+ * 所以官方代码是 LF 还是 CRLF，套用时都不需要转换补丁。
+ */
+export function normalizePatchText(diff) {
+  return diff.includes("GIT binary patch") ? diff : diff.replace(/\r\n/g, "\n");
 }
