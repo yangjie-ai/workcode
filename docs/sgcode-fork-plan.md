@@ -253,7 +253,7 @@ ZCode 是智谱开源的 AI 编程客户端（Apache-2.0），上游每次发版
 这台机器上验证过的事实，换机器时需要重新确认：
 
 - Node 24.14.0、pnpm 10.33.2，与官方的 `mise.toml` 一致。本机没装 mise，所以 `mise.toml` 里的 `ELECTRON_MIRROR` 不会自动生效，镜像地址配在 `product.json` 的 `build.env` 里
-- 官方代码第一次初始化用 `pnpm bootstrap`。需要 VS 2022 Build Tools（含 VC++ 工具链）和 CMake。CMake 4.4.4 解压在 `D:\work\zcode-build-tools\cmake\`
+- 官方代码第一次初始化用 `pnpm bootstrap`。需要 VS 2022 Build Tools（含 VC++ 工具链）和 CMake。CMake 4.4.4 装在 `%LOCALAPPDATA%\Programs\CMake\`（已加入用户 PATH）
 - Windows 上要让系统自带的 `tar` 排在 Git 自带的 GNU tar 前面，否则官方构建解压内置资源会失败。`build.mjs` 已经处理
 - 给 PowerShell 5.1 写脚本时文件要保持纯 ASCII。无 BOM 的 UTF-8 脚本会被按 GBK 解读，中文注释会吞掉换行
 - 本机直连 GitHub 不通，需要走本地代理（`127.0.0.1:10808`）。官方代码目录的 `origin` 远端已经配了 `remote.origin.proxy`
