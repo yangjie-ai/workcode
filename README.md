@@ -20,6 +20,19 @@
 
 官方代码目录的位置在 `product.json` 的 `upstreamRoot` 里配置，默认是旁边的 `zcode` 目录。两个目录放在一起就能工作。
 
+## 首次搭建
+
+1. 在同一个父目录下克隆官方仓库到 `zcode` 并按其说明完成初始化（Node 和 pnpm 版本以官方 `mise.toml` 为准）：
+   ```bash
+   git clone https://github.com/zai-org/ZCode.git zcode
+   cd zcode
+   pnpm bootstrap
+   ```
+2. 在同级目录下克隆本仓库到 `sgcode`：
+   ```bash
+   git clone git@github.com:yangjie-ai/workcode.git sgcode
+   ```
+
 ## 怎么用
 
 在本仓库目录执行：
@@ -34,19 +47,20 @@
 | 只看品牌字样会替换哪些地方 | `node postbuild.mjs --audit` |
 | 跑品牌替换的回归用例 | `node --test postbuild.test.mjs` |
 
-前提：官方代码目录已经按它自己的说明初始化过（`pnpm bootstrap`），Node 和 pnpm 的版本以官方的 `mise.toml` 为准。
+`node build.mjs` 执行完成后，官方代码目录会保持在套用状态，方便继续调试；收工、提交或更新官方代码前记得运行一次 `node restore.mjs`。
 
 ## 官方更新了怎么办
 
-1. 在官方代码目录 `git pull`
-2. 在本仓库 `node apply.mjs`。脚本会提示补丁是基于旧版本生成的；合不上的补丁会被逐个指出来
-3. 修那几个补丁，然后 `node build.mjs --dir` 验证
+1. 在本仓库运行 `node restore.mjs`，确认官方代码目录干净
+2. 在官方代码目录运行 `git pull`（如依赖有变化按官方说明更新依赖）
+3. 在本仓库运行 `node apply.mjs`。脚本会提示补丁是基于旧版本生成的；合不上的补丁会被逐个指出来
+4. 修那几个补丁，然后 `node build.mjs --dir` 验证，验证完运行 `node restore.mjs` 并更新 `patches/manifest.json` 里的 `upstreamCommit`
 
 ## 仓库内容
 
 | 路径 | 内容 |
 | --- | --- |
-| `apply.mjs`、`restore.mjs` | 套用、还原 |
+| `apply.mjs`、`restore.mjs`、`patch-kit.mjs` | 套用、还原及共用工具 |
 | `build.mjs` | 打包流程：套用、构建、品牌替换、生成安装包 |
 | `postbuild.mjs`、`postbuild.test.mjs` | 品牌替换脚本和回归用例 |
 | `product.json` | 产品配置和品牌规则 |

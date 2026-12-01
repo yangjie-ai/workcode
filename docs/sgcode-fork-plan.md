@@ -90,6 +90,7 @@ ZCode 是智谱开源的 AI 编程客户端（Apache-2.0），上游每次发版
 | `product.json` | 产品配置：名称、appId、数据目录、官方代码目录位置、构建环境、品牌规则 |
 | `patches/manifest.json` 和 `*.patch` | 对官方文件的改动 |
 | `overlay/` | 我们自己的源码文件。路径和它在官方代码里的位置一一对应 |
+| `tools/` | 验证打包结果与品牌扫描用的小工具，见 [tools/README.md](../tools/README.md) |
 | `docs/` | 本方案和品牌字样清单 |
 
 ## 6. 改动分三类
@@ -171,14 +172,15 @@ ZCode 是智谱开源的 AI 编程客户端（Apache-2.0），上游每次发版
 ## 11. 官方更新了怎么办
 
 ```text
-1. 在官方代码目录：git pull
-2. 在本仓库：node apply.mjs
+1. 在本仓库：node restore.mjs（确保官方代码目录干净）
+2. 在官方代码目录：git pull
+3. 在本仓库：node apply.mjs
        脚本会提示「补丁基于旧版本生成」
        合不上的补丁会被逐个指出来，对应的文件恢复原样
-3. 修那几个补丁（通常 0 到 2 个）
+4. 修那几个补丁（通常 0 到 2 个）
        在套用状态下改好官方文件，运行 node restore.mjs 收回
-4. 更新 patches/manifest.json 里的 upstreamCommit
-5. node build.mjs --dir  打一个免安装目录验证
+5. 更新 patches/manifest.json 里的 upstreamCommit
+6. node build.mjs --dir  打一个免安装目录验证（验证完记得 node restore.mjs）
 ```
 
 和「把改动提交进官方代码树」相比，这里没有合并这一步。官方代码目录永远是干净的官方代码，需要人工处理的只会集中在套用脚本的报告里。
@@ -256,7 +258,7 @@ ZCode 是智谱开源的 AI 编程客户端（Apache-2.0），上游每次发版
 - 官方代码第一次初始化用 `pnpm bootstrap`。需要 VS 2022 Build Tools（含 VC++ 工具链）和 CMake。CMake 4.4.4 装在 `%LOCALAPPDATA%\Programs\CMake\`（已加入用户 PATH）
 - Windows 上要让系统自带的 `tar` 排在 Git 自带的 GNU tar 前面，否则官方构建解压内置资源会失败。`build.mjs` 已经处理
 - 给 PowerShell 5.1 写脚本时文件要保持纯 ASCII。无 BOM 的 UTF-8 脚本会被按 GBK 解读，中文注释会吞掉换行
-- 本机直连 GitHub 不通，需要走本地代理（`127.0.0.1:10808`）。官方代码目录的 `origin` 远端已经配了 `remote.origin.proxy`
+- 本机直连 GitHub HTTPS 不通，官方代码目录的 `origin`（HTTPS）已配了本地代理 `remote.origin.proxy`（`127.0.0.1:10808`）；本仓库的 `origin` 走 SSH（`git@github.com:yangjie-ai/workcode.git`），Windows 本机 `~/.ssh/id_ed25519` 可直连推送
 - 后台构建要用独立进程启动，否则会随 ZCode 应用退出而被带走
 - 打包产物未签名，安装时 SmartScreen 会提示
 - 验证用的小工具在本仓库的 `tools/` 下，说明见 [tools/README.md](../tools/README.md)
