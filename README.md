@@ -52,6 +52,7 @@
 | `product.json` | 产品配置和品牌规则 |
 | `patches/` | 对官方文件的改动，一个补丁一个主题 |
 | `overlay/` | 我们自己的源码文件，路径和它在官方代码里的位置一一对应 |
+| `tools/` | 验证打包结果用的小工具，见 [tools/README.md](tools/README.md) |
 | `docs/sgcode-fork-plan.md` | 方案：原则、改动清单、更新流程、验证记录、待办 |
 | `docs/brand-inventory.md` | 品牌字样清单和替换规则 |
 
