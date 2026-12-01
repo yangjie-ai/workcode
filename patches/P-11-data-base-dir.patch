@@ -1,0 +1,37 @@
+diff --git a/packages/desktop/src/main/desktopDataBaseDirBootstrap.ts b/packages/desktop/src/main/desktopDataBaseDirBootstrap.ts
+index 20da2ad5..76a7187e 100644
+--- a/packages/desktop/src/main/desktopDataBaseDirBootstrap.ts
++++ b/packages/desktop/src/main/desktopDataBaseDirBootstrap.ts
+@@ -37,12 +37,32 @@ function readBootstrapDataBaseDirFromDisk(
+   }
+ }
+ 
++declare const __ZCODE_CUSTOM_DATA_BASE_DIR__: string | undefined;
++
++function expandHomeLeadingPath(value: string): string {
++  return value.startsWith("~/") ? join(homedir(), value.slice(2)) : value;
++}
++
+ export function applyEarlyDataBaseDirBootstrap(): string | null {
+   // Bug 原因（评审 CR-01）：ZCODE_CREDENTIALS_FILE 是 Source Server Core 的进程装配，凭据路径解析
+   // 会优先采用它。Desktop 从设置了该变量的 shell / launchctl 环境启动时，Main cipher、Host 凭据服务
+   // 与 Agent 会整体改用外部指定的凭据库（例如 Server 自有库）。Desktop 不是该变量的合法来源，
+   // 在任何凭据读写方创建、Host fork 之前删除一次，Main、Host 与 Agent 都只用 Desktop 数据根。
+   delete process.env[ZCODE_CREDENTIALS_FILE_ENV];
++  // 个人定制包（如 SGCode）在构建期注入独立数据根，必须优先于全局 setting.json 的 dataBaseDir：
++  // 否则定制包仍会跟随 ~/.zcode 的全局配置，账户和工作区与正式版共享。未注入（官方构建）时
++  // 常量为 undefined，走原有解析链，行为不变。
++  const customDataBaseDir =
++    typeof __ZCODE_CUSTOM_DATA_BASE_DIR__ === "string"
++      ? __ZCODE_CUSTOM_DATA_BASE_DIR__.trim()
++      : "";
++  if (customDataBaseDir) {
++    // 与下方 readBootstrapDataBaseDirFromDisk 分支同口径：启动早期注入，避免 logger /
++    // crashReporter 先按默认 HOME 建目录，导致日志和 crash dump 落在两套路径里。
++    const dataBaseDir = expandHomeLeadingPath(customDataBaseDir);
++    setDataBaseDir(dataBaseDir);
++    return dataBaseDir;
++  }
+   const dataBaseDir = readBootstrapDataBaseDirFromDisk();
+   if (dataBaseDir) {
+     // 启动早期就把 dataBaseDir 注入进来，避免 logger / crashReporter 先按默认 HOME 建目录，

@@ -1,0 +1,56 @@
+{
+  "productName": "SGCode",
+  "appId": "dev.zcode.app.sgcode",
+  "dataBaseDir": "~/sgcode",
+  "settingsHome": "~/sgcode",
+  "upstreamRoot": "../zcode",
+  "build": {
+    "env": {
+      "ZCODE_ENV": "production",
+      "ZCODE_PREVIEW_IDENTITY": "1",
+      "ELECTRON_MIRROR": "https://npmmirror.com/mirrors/electron/",
+      "ELECTRON_BUILDER_BINARIES_MIRROR": "https://registry.npmmirror.com/-/binary/electron-builder-binaries/"
+    }
+  },
+  "postbuild": {
+    "roots": ["packages/desktop/out", "packages/desktop/bundled-agents"],
+    "allowedRoots": [
+      "packages/desktop/out",
+      "packages/desktop/bundled-agents",
+      "packages/desktop/dist"
+    ],
+    "excludePathPatterns": [
+      "\\.map$",
+      "(^|/)(LICEN[SC]E|NOTICE|THIRD[-_]PARTY[-_]NOTICES|COPYING)(\\.[^/]*)?$",
+      "/licen[sc]es?/"
+    ],
+    "javascript": [".js", ".cjs", ".mjs"],
+    "html": [".html", ".htm"],
+    "json": [".json"],
+    "text": [".md", ".txt"],
+    "brand": {
+      "replace": [{ "from": "ZCode", "to": "SGCode" }],
+      "removeExact": [
+        "© 2026 北京智谱华章科技股份有限公司",
+        "© 2026 ZCode All rights reserved."
+      ],
+      "keepExact": [
+        "X-ZCode-App-Version",
+        "X-ZCode-Agent",
+        "X-ZCode-Official-Endpoint-Error",
+        "ZCode-Plugin-Installer",
+        "ZCode-WebFetch/0.1 (+https://zcode.ai; coding-agent-cli)",
+        "ZCode Protocol/1",
+        "ZCode.OpenInZCode",
+        "Open in ZCode.workflow",
+        "ZCode Computer Use.app",
+        "ZCode Computer Use Dev.app",
+        "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba"
+      ],
+      "keepPatterns": [
+        "^ZCode/",
+        "^;ZCode;$"
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+diff --git a/packages/ui/src/components/marketing-touch/MarketingTouchProvider.tsx b/packages/ui/src/components/marketing-touch/MarketingTouchProvider.tsx
+index a27ece23..2fb0e086 100644
+--- a/packages/ui/src/components/marketing-touch/MarketingTouchProvider.tsx
++++ b/packages/ui/src/components/marketing-touch/MarketingTouchProvider.tsx
+@@ -44,6 +44,7 @@ import {
+   resolveMarketingTouchPollIntervalMs,
+ } from "@/components/marketing-touch/marketingTouchPoller.js";
+ import { prepareMarketingHero } from "@/components/marketing-touch/marketingResources.js";
++import { sgcodeFlags } from "@/sgcode/flags.js";
+ 
+ import { MarketingRefreshContext } from "@/components/marketing-touch/useMarketingTaskCompletionRefresh.js";
+ 
+@@ -93,6 +94,8 @@ export function MarketingTouchProvider({
+     // 以前这时就创建 runtime 发 marketing/touch，X-Client-Language 会带错语言。等语言确定后再启动；
+     // locale 变化本来就会重建 runtime，所以这里只多等一次设置读取。
+     if (!service || restoring || !localeResolved) return null;
++    // sgcode: 关闭服务端下发的营销弹窗和横幅，不再请求营销内容
++    if (sgcodeFlags.disableMarketingTouch) return null;
+     let poller: ReturnType<typeof createMarketingTouchPoller>;
+     const controller = createMarketingTouchController({
+       query: () => service.query({ locale }),

@@ -1,0 +1,28 @@
+diff --git a/packages/services/src/setting/settingService.ts b/packages/services/src/setting/settingService.ts
+index 19736e42..45801702 100644
+--- a/packages/services/src/setting/settingService.ts
++++ b/packages/services/src/setting/settingService.ts
+@@ -51,7 +51,23 @@ const debugLog = (...args: unknown[]) => {
+   console.debug(formatLogPrefix("settingService", process.pid), ...args);
+ };
+ 
++// 个人定制包构建期注入的独立 settings home（tsup define）；未注入时为 undefined，回落原解析链。
++declare const __ZCODE_CUSTOM_SETTINGS_HOME__: string | undefined;
++
+ function resolveUserHomeDir() {
++  // 定制包（如 SGCode）的 setting.json 承载 recentProjects / sourceServers 等设备级项目状态，
++  // 官方设计固定在真实 HOME（供启动引导读取 dataBaseDir）；定制包需要项目列表与正式版隔离，
++  // 因此构建期注入独立 home 后优先使用，避免 Host Worker 首次启动时从正式版 setting.json
++  // 播种出相同的项目列表。未注入（官方/CI 构建）时走原逻辑，行为不变。
++  const customSettingsHome =
++    typeof __ZCODE_CUSTOM_SETTINGS_HOME__ === "string"
++      ? __ZCODE_CUSTOM_SETTINGS_HOME__.trim()
++      : "";
++  if (customSettingsHome) {
++    return customSettingsHome.startsWith("~/")
++      ? join(homedir(), customSettingsHome.slice(2))
++      : customSettingsHome;
++  }
+   // 独立桌面 Dev 实例已设置自己的 home，设置服务却仍写真实 HOME，
+   // 导致启动迁移和外观操作污染其他实例。与 Electron 的显式 home 覆盖保持一致。
+   const envHome =

@@ -1,0 +1,57 @@
+diff --git a/packages/ui/src/Root.tsx b/packages/ui/src/Root.tsx
+index dce6a257..e8001ccd 100644
+--- a/packages/ui/src/Root.tsx
++++ b/packages/ui/src/Root.tsx
+@@ -58,6 +58,7 @@ import {
+   WelcomeScreen,
+   type LoginCompleteReason,
+ } from "@/WelcomeScreen.js";
++import { useSgcodeStartupAutoSkip } from "@/sgcode/useSgcodeStartupAutoSkip.js";
+ import { useCredentialStoreRecovery } from "@/hooks/useCredentials.js";
+ import { setDefaultFileDisplayBasePath } from "@/lib/fileDisplay.js";
+ import { readRendererLaunchTimings, shouldReportLaunchToInput } from "@/lib/launchToInputReport.js";
+@@ -297,6 +298,9 @@ function RootInner({
+     zcodeAgentService: services.zcodeAgentService,
+     codingPlanSubscriptionService: services.codingPlanSubscriptionService,
+   });
++  // sgcode: 启动门禁要求打开登录首屏时不弹首屏，改走自动跳过（见 useSgcodeStartupAutoSkip）
++  const [sgcodeAutoSkipRequested, setSgcodeAutoSkipRequested] = useState(false);
++  const consumeSgcodeAutoSkip = useCallback(() => setSgcodeAutoSkipRequested(false), []);
+   const [welcomeScreenOpenReason, setWelcomeScreenOpenReason] =
+     useState<WelcomeScreenOpenReason | null>(() =>
+       consumeZcodeJwtInvalidRestartMarker() ? "session-expired" : null,
+@@ -615,10 +619,12 @@ function RootInner({
+       refreshProviderState,
+       readModelSelectionView: readRootModelSelectionView,
+       setLoginEntryOpen: (open) => {
++        // sgcode: 启动时不强制显示登录首屏，改为自动跳过（见 useSgcodeStartupAutoSkip）
++        if (open) {
++          setSgcodeAutoSkipRequested(true);
++          return;
++        }
+         setWelcomeScreenOpenReason((currentReason) => {
+-          if (open) {
+-            return "startup-provider-required";
+-          }
+           // JWT 过期提示确认后会先写入 session-expired，随后 provider
+           // 启动门禁以 open=false 收尾。这里若无条件清空，会覆盖重新登录页并回到工作区。
+           // 门禁只能关闭自己拥有的启动登录态，不能清理其它交互来源的 reason。
+@@ -743,6 +749,18 @@ function RootInner({
+       ? "web-remote-replayable"
+       : "desktop-continuous",
+   });
++  // sgcode: 启动时不强制显示登录首屏，等价于自动点了「暂时跳过」
++  useSgcodeStartupAutoSkip({
++    requested: sgcodeAutoSkipRequested,
++    consume: consumeSgcodeAutoSkip,
++    allowOpenWorkspace,
++    workspaceShellPath,
++    providerFamilyDomain: appSettings?.providerFamilyDomain,
++    locale,
++    settingService: services.settingService,
++    ensureConversationWorkspace: handleEnsureConversationWorkspace,
++    refreshSettings: refreshAppSettings,
++  });
+   const handleRemoteWorkspaceActivated = useCallback(
+     ({
+       workspacePath,

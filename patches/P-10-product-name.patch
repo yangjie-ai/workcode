@@ -1,0 +1,28 @@
+diff --git a/packages/desktop/src/main/desktopRuntimeEnv.ts b/packages/desktop/src/main/desktopRuntimeEnv.ts
+index 82929feb..efe44c96 100644
+--- a/packages/desktop/src/main/desktopRuntimeEnv.ts
++++ b/packages/desktop/src/main/desktopRuntimeEnv.ts
+@@ -40,6 +40,8 @@ import {
+ import { getElectronAppPath, isElectronAppPackaged } from "./desktopElectronApp.js";
+ 
+ declare const __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__: Readonly<Record<string, string>> | undefined;
++// 个人定制包构建期注入的产品名（tsup define）；未注入时为 undefined，回落官方三态。
++declare const __ZCODE_CUSTOM_PRODUCT_NAME__: string | undefined;
+ 
+ const isLocalDevelopmentRuntime = !isElectronAppPackaged();
+ export const desktopRuntimeEnv: ZCodeRuntimeEnv = isLocalDevelopmentRuntime
+@@ -62,9 +64,13 @@ function isTruthyRuntimeEnvOverride(name: string): boolean {
+ // e2e 运行的是生产构建，默认会和本机正式版 ZCode 共用 app name / userData，
+ // 触发 Electron 单实例锁后只激活已有窗口，Chromedriver 无法接管测试进程。
+ // 这里允许测试显式隔离运行时身份，正常桌面/远控路径保持原来的默认值。
++// 定制包在构建期注入产品名（如 SGCode），优先于官方三态，保证 app.name/userData/process.title 一致。
++const customPackagedProductName =
++  typeof __ZCODE_CUSTOM_PRODUCT_NAME__ === "string" ? __ZCODE_CUSTOM_PRODUCT_NAME__.trim() : "";
+ export const runtimeApplicationName =
+   readRuntimeEnvOverride("ZCODE_DESKTOP_APPLICATION_NAME") ??
+-  (isLocalDevelopmentRuntime ? "ZCode Dev" : isPreviewPackagedRuntime ? "ZCode Preview" : "ZCode");
++  (customPackagedProductName ||
++    (isLocalDevelopmentRuntime ? "ZCode Dev" : isPreviewPackagedRuntime ? "ZCode Preview" : "ZCode"));
+ // Electron 的 app.getPath("home") 不一定跟随测试进程里的 HOME 覆盖。
+ // e2e 默认工作区依赖 home 路径，因此提供显式覆盖，避免测试写到开发者真实 ~/ZCodeProject。
+ export const runtimeHomePath = readRuntimeEnvOverride("ZCODE_DESKTOP_HOME_DIR");

@@ -1,0 +1,47 @@
+{
+  "upstreamCommit": "a4b4445141eb7d3b3e99eada9292775383bfc44e",
+  "patches": [
+    {
+      "id": "P-01",
+      "name": "startup-skip-login",
+      "purpose": "启动时不强制显示登录首屏，等价于自动点了「暂时跳过」",
+      "files": ["packages/ui/src/Root.tsx"]
+    },
+    {
+      "id": "P-02",
+      "name": "no-marketing-touch",
+      "purpose": "关闭服务端下发的营销弹窗和横幅",
+      "files": ["packages/ui/src/components/marketing-touch/MarketingTouchProvider.tsx"]
+    },
+    {
+      "id": "P-03",
+      "name": "no-auto-onboarding",
+      "purpose": "不在启动时自动弹新用户引导，设置里的手动入口保留",
+      "files": ["packages/ui/src/onboarding/useOnboardingTrigger.ts"]
+    },
+    {
+      "id": "P-10",
+      "name": "product-name",
+      "purpose": "应用名可由构建期变量指定",
+      "files": ["packages/desktop/src/main/desktopRuntimeEnv.ts"]
+    },
+    {
+      "id": "P-11",
+      "name": "data-base-dir",
+      "purpose": "数据根目录可由构建期变量指定",
+      "files": ["packages/desktop/src/main/desktopDataBaseDirBootstrap.ts"]
+    },
+    {
+      "id": "P-12",
+      "name": "settings-home",
+      "purpose": "设置文件所在目录可由构建期变量指定",
+      "files": ["packages/services/src/setting/settingService.ts"]
+    },
+    {
+      "id": "P-13",
+      "name": "build-defines",
+      "purpose": "把产品名、数据根、设置目录三个构建期变量注入主进程和 Host",
+      "files": ["packages/desktop/tsup.config.ts"]
+    }
+  ]
+}

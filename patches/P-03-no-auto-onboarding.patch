@@ -1,0 +1,24 @@
+diff --git a/packages/ui/src/onboarding/useOnboardingTrigger.ts b/packages/ui/src/onboarding/useOnboardingTrigger.ts
+index ae813541..f8310503 100644
+--- a/packages/ui/src/onboarding/useOnboardingTrigger.ts
++++ b/packages/ui/src/onboarding/useOnboardingTrigger.ts
+@@ -1,6 +1,7 @@
+ import { useEffect, useRef, useState } from "react";
+ import type { AppSettings } from "@zcode/shared";
+ import type { useOnboardingRecordService } from "@/hooks/useOnboardingRecordService.js";
++import { sgcodeFlags } from "@/sgcode/flags.js";
+ import { logger } from "@/logger.js";
+ 
+ /**
+@@ -44,6 +45,11 @@ export function useOnboardingTrigger(options: {
+       setNeedsOnboarding(false);
+       return;
+     }
++    // sgcode: 不在启动时自动弹新用户引导；设置里的手动入口走的是 requested，不受影响
++    if (sgcodeFlags.disableAutoOnboarding) {
++      setNeedsOnboarding(false);
++      return;
++    }
+     // shouldOnboard 走 RPC，host 未带上 onboarding-record channel 时调用会挂起，
+     // 判定期间渲染 null 会把疑似首跑用户的主界面拦成黑屏，因此保留 3 秒兜底放行。
+     // 超时保守判"不引导"：超时只代表"结果未知"，不得据此打扰用户（真新用户的引导随

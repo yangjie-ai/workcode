@@ -1,0 +1,21 @@
+diff --git a/packages/desktop/tsup.config.ts b/packages/desktop/tsup.config.ts
+index 90432b91..30010563 100644
+--- a/packages/desktop/tsup.config.ts
++++ b/packages/desktop/tsup.config.ts
+@@ -214,6 +214,16 @@ function createSharedDefines() {
+     // Bugfix: remote runtime CDN 根之前硬编码在 main bundle 里，OSS/CDN 切换必须改代码。
+     // 这里改成构建期从 CI 的 CDN_DOMAIN/OSS_PATH_PREFIX 注入；没有配置时保留旧默认。
+     __ZCODE_REMOTE_CDN_RELEASE_ROOTS__: JSON.stringify(resolveBuildRemoteCdnReleaseRoots(env)),
++    // 个人定制包的自定义产品名：注入后运行时应用名/userData 使用该名字，不再落在 ZCode/ZCode Preview。
++    // 未配置（官方/CI 构建）时为空串，运行时回落既有三态，不影响现有身份语义。
++    __ZCODE_CUSTOM_PRODUCT_NAME__: JSON.stringify(process.env.ZCODE_CUSTOM_PRODUCT_NAME?.trim() ?? ""),
++    // 个人定制包的独立业务数据根（如 "~/sgcode"）：注入后账户/工作区/配置不再与 ~/.zcode 共享。
++    // 未配置时为空串，运行时回落官方数据根解析链，不影响现有行为。
++    __ZCODE_CUSTOM_DATA_BASE_DIR__: JSON.stringify(process.env.ZCODE_CUSTOM_DATA_BASE_DIR?.trim() ?? ""),
++    // 个人定制包的独立 settings home（如 "~/sgcode"）：setting.json 官方设计固定在真实 HOME，
++    // 里面存有 recentProjects / sourceServers 等设备级项目状态；注入后定制包的项目列表不再
++    // 从正式版 setting.json 播种。未配置时为空串，运行时回落原解析链，不影响现有行为。
++    __ZCODE_CUSTOM_SETTINGS_HOME__: JSON.stringify(process.env.ZCODE_CUSTOM_SETTINGS_HOME?.trim() ?? ""),
+   };
+ }
+ 
